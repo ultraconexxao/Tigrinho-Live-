@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fortune Tiger PREMIUM | Oficial</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --gold: #ffcf40;
+            --gold-bright: #fff385;
+            --red-tiger: #d40000;
+            --dark-red: #440000;
+        }
+
+        body {
+            background: #000;
+            background-image: radial-gradient(circle, #220000 0%, #000 100%);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Notificações de Saque */
+        #notification-area {
+            position: fixed;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10000;
+            width: 90%;
+            max-width: 350px;
+        }
+
+        .toast-withdraw {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 10px 15px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            border-left: 5px solid #00c853;
+            display: none;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .game-container {
+            max-width: 400px;
+            width: 95%;
+            background: linear-gradient(180deg, var(--red-tiger), var(--dark-red));
+            border: 4px solid var(--gold);
+            border-radius: 40px;
+            padding: 20px;
+            box-shadow: 0 0 40px rgba(255, 207, 64, 0.4);
+            position: relative;
+        }
+
+        .online-count {
+            position: absolute;
+            top: -12px;
+            right: 25px;
+            background: #00c853;
+            color: white;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .header-logo { width: 100px; filter: drop-shadow(0 0 10px var(--gold)); }
+
+        .slot-machine {
+            display: flex;
+            justify-content: space-between;
+            background: #fff;
+            border-radius: 20px;
+            padding: 10px;
+            height: 140px;
+            overflow: hidden;
+            border: 4px solid #222;
+            margin: 15px 0;
+        }
+
+        .reel {
+            width: 32%;
+            display: flex;
+            flex-direction: column;
+            transition: transform 3s cubic-bezier(0.1, 0, 0.1, 1);
+        }
+
+        .symbol {
+            font-size: 2.5rem;
+            height: 120px;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+        }
+
+        .btn-spin {
+            background: linear-gradient(180deg, #ffee58, #fbc02d);
+            border: none;
+            border-radius: 50px;
+            padding: 15px;
+            width: 100%;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #4e342e;
+            box-shadow: 0 6px 0 #9e7e00;
+            transition: 0.1s;
+        }
+
+        .btn-spin:active { transform: translateY(4px); box-shadow: 0 2px 0 #9e7e00; }
+
+        .btn-vip {
+            background: #000;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            border-radius: 50px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            padding: 10px;
+            text-decoration: none;
+            display: block;
+            margin-top: 15px;
+        }
+
+        .ultra-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 9999;
+            align-items: center; justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            background: white; color: black; padding: 30px;
+            border-radius: 30px; text-align: center;
+            max-width: 350px; border: 5px solid var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+<div id="notification-area"></div>
+
+<div class="game-container">
+    <div class="online-count"><i class="bi bi-circle-fill small"></i> <span id="userCount">77</span> ONLINE</div>
+    
+    <div class="text-center">
+        <img src="https://cdn-icons-png.flaticon.com/512/3409/3409165.png" alt="Tiger" class="header-logo">
+        <h6 class="fw-bold text-warning mt-2">SISTEMA ACUMULADO: R$ 155,00</h6>
+    </div>
+
+    <div class="row g-2 mt-2 text-center">
+        <div class="col-6">
+            <div class="bg-dark p-2 rounded-4 border border-secondary">
+                <small class="text-white-50">SALDO</small><br>
+                <strong class="text-warning" id="balance">R$ 0,00</strong>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="bg-dark p-2 rounded-4 border border-secondary">
+                <small class="text-white-50">RODADAS</small><br>
+                <strong id="spinsLeft">10</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="slot-machine">
+        <div class="reel" id="reel1"></div>
+        <div class="reel" id="reel2"></div>
+        <div class="reel" id="reel3"></div>
+    </div>
+
+    <button class="btn-spin" id="spinBtn" onclick="spin()">GIRAR AGORA</button>
+    
+    <a href="https://mpago.la/1iMiDUV" target="_blank" class="btn-vip text-center">
+        ATIVAR MODO VIP (R$ 4,99) <i class="bi bi-lightning-fill"></i>
+    </a>
+</div>
+
+<div id="winModal" class="ultra-modal">
+    <div class="modal-box">
+        <h2 class="fw-bold text-success">BATEU! 🐯</h2>
+        <p>Prêmio acumulado liberado!</p>
+        <h1 class="fw-bold" id="modalValue">R$ 10,00</h1>
+        <input type="text" class="form-control mb-2 text-center" placeholder="Sua Chave PIX">
+        <button class="btn btn-dark w-100 fw-bold" onclick="checkWithdraw()">SACAR NO PIX</button>
+        <button class="btn btn-link btn-sm mt-2 text-muted" onclick="closeModal()">Continuar Jogando</button>
+    </div>
+</div>
+
+<div id="sponsorModal" class="ultra-modal">
+    <div class="modal-box">
+        <h3 class="fw-bold text-danger">RODADAS ZERADAS</h3>
+        <p>Acesse o patrocinador aleatório para ganhar +10 rodadas!</p>
+        <a href="#" id="sponsorLink" target="_blank" onclick="startTimer()" class="btn btn-primary w-100 fw-bold py-3">ABRIR PATROCINADOR</a>
+        <div id="timerArea" class="mt-3 fw-bold text-danger" style="display:none">Aguarde: <span id="sec">15</span>s</div>
+    </div>
+</div>
+
+<script>
+    let spins = 10;
+    let balance = 0;
+    let totalSpins = 0;
+    const names = ["Marcos", "Ana", "Carlos", "Julia", "Roberto", "Sandra", "Felipe", "Beatriz"];
+    const values = ["5,00", "10,00", "50,00", "70,00", "155,00"];
+    const sponsors = ["https://jogosarcade.online", "https://pixparapix.top/", "https://www.zontal.online/", "http://consulttools.online/"];
+    
+    const symbols = ["🐯", "🧧", "💰", "💎", "🍊", "🔔"];
+    const reels = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
+
+    function init() {
+        // Usuários Online
+        setInterval(() => {
+            document.getElementById('userCount').innerText = 70 + Math.floor(Math.random() * 20);
+        }, 3000);
+
+        // Notificações Aleatórias
+        setInterval(() => {
+            const area = document.getElementById('notification-area');
+            const toast = document.createElement('div');
+            toast.className = 'toast-withdraw';
+            const name = names[Math.floor(Math.random() * names.length)];
+            const val = values[Math.floor(Math.random() * values.length)];
+            toast.innerHTML = `<i class="bi bi-check-all"></i> <b>${name}</b> acabou de sacar <b>R$ ${val}</b>!`;
+            area.appendChild(toast);
+            toast.style.display = 'block';
+            setTimeout(() => { toast.remove(); }, 4000);
+        }, 7000);
+
+        reels.forEach(reel => {
+            for(let i=0; i<40; i++) {
+                const s = document.createElement('div');
+                s.className = 'symbol';
+                s.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                reel.appendChild(s);
+            }
+        });
+    }
+
+    async function spin() {
+        if(spins <= 0) {
+            document.getElementById('sponsorLink').href = sponsors[Math.floor(Math.random()*sponsors.length)];
+            document.getElementById('sponsorModal').style.display = 'flex';
+            return;
+        }
+
+        const btn = document.getElementById('spinBtn');
+        btn.disabled = true;
+        spins--;
+        totalSpins++;
+        document.getElementById('spinsLeft').innerText = spins;
+
+        let results = [];
+        let isWin = false;
+        let winVal = 0;
+
+        // Lógica de Ganhos
+        if(totalSpins === 1) results = ["🐯", "🐯", "💰"]; // Quase bate
+        else if(totalSpins === 97) { results = ["🐯", "🐯", "🐯"]; isWin = true; winVal = 1; }
+        else if(totalSpins === 110) { results = ["💰", "💰", "💰"]; isWin = true; winVal = 5; }
+        else if(totalSpins === 150) { results = ["💎", "💎", "💎"]; isWin = true; winVal = 10; }
+        else {
+            results = [symbols[0], symbols[1], symbols[2]].sort(() => Math.random() - 0.5);
+        }
+
+        reels.forEach((reel, i) => {
+            reel.style.transition = 'none';
+            reel.style.transform = 'translateY(0)';
+            reel.offsetHeight;
+            reel.children[0].innerText = results[i];
+            reel.style.transition = `transform ${2 + i*0.5}s cubic-bezier(0.1, 0, 0.1, 1)`;
+            reel.style.transform = `translateY(-${30 * 120}px)`;
+        });
+
+        setTimeout(() => {
+            if(isWin) {
+                balance += winVal;
+                document.getElementById('balance').innerText = `R$ ${balance.toFixed(2)}`;
+                document.getElementById('modalValue').innerText = `R$ ${winVal.toFixed(2)}`;
+                document.getElementById('winModal').style.display = 'flex';
+            }
+            btn.disabled = false;
+        }, 4000);
+    }
+
+    function checkWithdraw() {
+        if(balance < 5) alert("Saque mínimo de R$ 5,00 não atingido!");
+        else {
+            alert("Saque de R$ " + balance.toFixed(2) + " solicitado com sucesso!");
+            balance = 0;
+            document.getElementById('balance').innerText = "R$ 0,00";
+            closeModal();
+        }
+    }
+
+    function startTimer() {
+        document.getElementById('timerArea').style.display = 'block';
+        let s = 15;
+        const t = setInterval(() => {
+            s--; document.getElementById('sec').innerText = s;
+            if(s <= 0) {
+                clearInterval(t);
+                spins = 10;
+                document.getElementById('spinsLeft').innerText = spins;
+                document.getElementById('sponsorModal').style.display = 'none';
+                document.getElementById('timerArea').style.display = 'none';
+            }
+        }, 1000);
+    }
+
+    function closeModal() { document.getElementById('winModal').style.display = 'none'; }
+    window.onload = init;
+</script>
+
+</body>
+</html>
